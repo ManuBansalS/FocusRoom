@@ -1,39 +1,58 @@
+import { SchemaFactory,Schema,  Prop } from "@nestjs/mongoose";
 import { IsDate, IsEmail, IsNotEmpty, IsString, IsStrongPassword, MinLength } from "class-validator";
-import { Types } from "mongoose";
+import { Document, Types } from "mongoose";
 
-export class UserEntities {
+@Schema({timestamps: true})
+export class UserEntities extends Document {
 
-    _id: Types.ObjectId;
-
+    @Prop({required : true, unique: true})
     @IsString()
     @IsNotEmpty()
-    username: string;
+    userName: string;
 
+    @Prop()
+    @IsString()
+    firstName?: string;
+    
+    @Prop()
+    @IsString()
+    lastName?: string;
+
+    @Prop({required : true, unique: true})
     @IsEmail()
     @IsNotEmpty()
     email:string;
 
-    @IsStrongPassword()
+    @Prop({required : true})
+    @IsStrongPassword({
+        minLength : 6,
+        minUppercase : 1,
+        minLowercase : 1,
+        minNumbers : 1,
+        minSymbols : 1,
+    })
     @IsString()
-    @MinLength(6)
     @IsNotEmpty()
     password:string;
 
     @IsDate()
-    @IsNotEmpty()
     createdAt: Date;
 
     @IsDate()
-    @IsNotEmpty()
     updatedAt: Date;
 
+    @Prop()
     @IsString()
     phoneNumber: string;
 
+    @Prop()
     @IsString()
     bio?: string;
 
+    @Prop()
     @IsString()
     access_token?: string;
 
 }
+
+export const UserSchema = SchemaFactory.createForClass(UserEntities);

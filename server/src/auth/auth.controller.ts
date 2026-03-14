@@ -1,8 +1,7 @@
 import { Controller, UnauthorizedException, UseGuards } from '@nestjs/common';
 import { LoginDto } from './dto/login.dto';
-import { Param, Get, Post, Body } from '@nestjs/common';
+import { Post, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { JWTAuthGuard } from './guards/jwt-auth.guard';
 import { RegisterDto } from './dto/register.dto';
 import { UserService } from 'src/user/user.service';
 
