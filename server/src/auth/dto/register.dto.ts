@@ -5,7 +5,7 @@ export class RegisterDto{
 
     @IsString()
     @IsNotEmpty()
-    username:string;
+    userName:string;
 
     @IsEmail()
     @IsNotEmpty()

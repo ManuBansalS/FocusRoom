@@ -3,7 +3,7 @@ import { IsEmail, IsNotEmpty, IsString, IsStrongPassword, MinLength } from "clas
 export class CreateUserDto{
     @IsString()
     @IsNotEmpty()
-    username: string;
+    userName: string;
 
     @IsEmail()
     @IsNotEmpty()

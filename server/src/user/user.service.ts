@@ -7,9 +7,10 @@ import { InjectModel } from '@nestjs/mongoose';
 
 /*
 createUser() -
-findUserByEmail() -
+findUserByUsername() -
 findUserById() - /
 findAllUsers() -
+updateUsername() -
 updateUserEmail() -
 updateUserPassword() -
 deleteUser()
@@ -20,40 +21,62 @@ export class UserService {
     constructor(@InjectModel(UserEntities.name) private readonly userModel: Model<UserEntities>){}
 
     async createUser(createUserDto: CreateUserDto): Promise<UserEntities | null>{
-        const isUnique = await this.userModel.findOne({email: createUserDto.email});
+        const isUnique = await this.userModel.findOne({userName: createUserDto.userName});
         if (isUnique)
             throw new ConflictException("User with this email already exists...");
 
         const hashPassword = await bcrypt.hash(createUserDto.password, 10);
 
         const user = await this.userModel.create({
-            name: createUserDto.username,
+            userName: createUserDto.userName,
             email: createUserDto.email,
             password: hashPassword
         });
         return user;
     }
 
-    async findUserByEmail(userEmail:string): Promise<UserEntities | null>{
-        const user = await this.userModel.findOne({email: userEmail});
+    async findUserByUsername(username:string): Promise<UserEntities | null>{
+        const user = await this.userModel.findOne({userName: username});
         if (!user)
             throw new UnauthorizedException("Invalid User Credentials...");
         return user;
     }
 
-    async findAllUsers(): Promise<UserEntities[] | []>{
+    async findAllUsers(): Promise<UserEntities[]>{
         const user = await this.userModel.find().exec()
         if(!user || user.length == 0)
             throw new NotFoundException("No Users Found...")
         return user;
     }
 
+    async updateUsername(
+        username: string,
+        newUsername: string
+    ): Promise<UserEntities | null>{
+        const user = await this.findUserByUsername(username)
+        if (!user)
+            throw new UnauthorizedException("User with this Username do not exists...")
+        const filter = {userName: username}
+        const update = {$set : {userName: newUsername}}
+        return await this.userModel.findOneAndUpdate(
+            filter, 
+            update, 
+            {new: true, runValidators:true}).exec()
+    }
+
+
     async updateUserEmail(
-        @Body('initialEmail') initialEmail: string,
-        @Body('newEmail') newEmail: string
+        username: string,
+        initialEmail: string,
+        newEmail: string
     ): Promise<UserEntities | null> {
         try {
-            const filter = { email: initialEmail };
+            const user = await this.findUserByUsername(username)
+            if(!user)
+                throw new UnauthorizedException("Invalid User Credentials...")
+            if (initialEmail === newEmail)
+                throw new UnauthorizedException("Old and New Email cannot be same...")
+            const filter = { userName: username };
             const update = { $set: { email: newEmail } };
             return await this.userModel.findOneAndUpdate(filter, update, { 
                 new: true, 
@@ -67,21 +90,22 @@ export class UserService {
     }
     
     async updateUserPassword(
-        @Body('Email') Email: string,
-        @Body('existingPassword') existingPassword: string,
-        @Body('newPassword') newPassword: string
+        username: string,
+        existingPassword: string,
+        newPassword: string
     ): Promise<UserEntities | null> {
         try {
-            const user = await this.findUserByEmail(Email)
+            const user = await this.findUserByUsername(username)
             if(!user)
                 throw new UnauthorizedException("Invalid User Credentials...")
-            const isExistingPasswordCorrect = bcrypt.compare(existingPassword, user.password)
+            const isExistingPasswordCorrect = await bcrypt.compare(existingPassword, user.password)
             if (!isExistingPasswordCorrect)
                 throw new UnauthorizedException('Current password does not match...')
             if (existingPassword === newPassword)
                 throw new UnauthorizedException("Old and New Password cannot be same...")
-            const filter = { email: user.email };
-            const update = { $set: { email: newPassword } };
+            const hashedNewPassword = bcrypt.hash(newPassword, 10)
+            const filter = { userName: user.userName };
+            const update = { $set: { existingPassword: hashedNewPassword } };
             return await this.userModel.findOneAndUpdate(filter, update, { 
                 new: true, 
                 runValidators: true 
@@ -93,12 +117,12 @@ export class UserService {
         }
     }
 
-    async deleteUser(@Body('email') email: string): Promise<void>
+    async deleteUser(username: string): Promise<void>
     {
-        const user = await this.findUserByEmail(email)
+        const user = await this.findUserByUsername(username)
         if(!user)
-            throw new NotFoundException(`User with Email ${email} not found`)
-        await this.userModel.deleteOne({email: email})
+            throw new NotFoundException(`User with Username: ${username} not found`)
+        await this.userModel.deleteOne({userName: username})
     }
 
 }

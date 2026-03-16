@@ -10,7 +10,7 @@ export class AuthService {
                 ){}
     
     async validateUser(userEmail:string, userPassword: string){
-        const user = await this.userService.findUserByEmail(userEmail);
+        const user = await this.userService.findUserByUsername(userEmail);
         
         if (!user)
             throw new UnauthorizedException("Invalid User Credentials...");

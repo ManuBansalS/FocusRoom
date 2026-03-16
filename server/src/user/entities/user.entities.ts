@@ -43,7 +43,7 @@ export class UserEntities extends Document {
 
     @Prop()
     @IsString()
-    phoneNumber: string;
+    phoneNumber?: string;
 
     @Prop()
     @IsString()
