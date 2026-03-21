@@ -8,7 +8,7 @@ export class JWTStrategy extends PassportStrategy(Strategy){
         super({
             jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
             ignoreExpiration: false,
-            secretOrKey: "JWT_SCERET",
+            secretOrKey: "JWT_SECRET",
         })
     }
     async validate(payload: any){

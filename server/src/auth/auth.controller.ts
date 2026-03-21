@@ -3,28 +3,22 @@ import { LoginDto } from './dto/login.dto';
 import { Post, Body } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { RegisterDto } from './dto/register.dto';
-import { UserService } from 'src/user/user.service';
 
 @Controller('auth')
 export class AuthController {
     constructor(private readonly authService: AuthService,
-        private readonly userService: UserService
     ){}
 
-    @Post('/userRegister')
+    @Post('/register')
     async registerUser(@Body() registerDto: RegisterDto){
-        const user = await this.userService.createUser(registerDto);
-        if (!user)            
-            throw new UnauthorizedException("User Registration Failed...");
-        return user;
+        return await this.authService.register(registerDto);
     }
     
-    @Post('/userLogin')
+    @Post('/login')
     async login(@Body() loginDto:LoginDto){
-        const [email, password] = [loginDto.email, loginDto.password];
-        const user = await this.authService.validateUser(email, password);
-        if (!user)
-            throw new UnauthorizedException("Invalid Login Credentials...")
-        return user;
+        return await this.authService.validateUser(
+            loginDto.email,
+            loginDto.password,
+    );
     }
 }
